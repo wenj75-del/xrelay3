@@ -9,10 +9,12 @@ def rd(fn):
         b64 += line.strip()
     return base64.b64decode(b64)
 
-def children(buf):
+def children(buf, base):
     out = []
-    off = 0
-    while off < len(buf):
+    off = base
+    end = base + len(buf)
+    while off < end:
+        elem = off
         tag = buf[off]
         off += 1
         if tag & 0x80:
@@ -22,24 +24,14 @@ def children(buf):
         else:
             ln = tag
             off += 1
-        out.append((tag, off, ln))
+        out.append((off, ln, elem))
         off += ln
     return out
 
 der = rd(sys.argv[1])
-outer = children(der)[0]
-tbs = children(der[outer[1]:outer[1] + outer[2]])[0]
-kids = children(der[tbs[1]:tbs[1] + tbs[2]])
-spki = kids[6]
-spki_der = der[spki[1] - 0:spki[1] + spki[2]]
-start = spki[1]
-hdr = 0
-tag = der[start]
-start += 1
-if tag & 0x80:
-    n = tag & 0x7f
-    hdr = n
-    start += n
-total = spki[2] + hdr + 1
-spki_der = der[start - hdr - 1:start - hdr - 1 + total]
+o0 = children(der, 0)[0]
+tbs = children(der[o0[0]:o0[0] + o0[1]], o0[0])[0]
+kids = children(der[tbs[0]:tbs[0] + tbs[1]], tbs[0])
+sp = kids[6]
+spki_der = der[sp[2]:sp[2] + (sp[0] - sp[2]) + sp[1]]
 print(base64.b64encode(hashlib.sha256(spki_der).digest()).decode())
