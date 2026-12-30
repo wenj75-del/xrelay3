@@ -1,1 +1,0 @@
-{"inbounds":[{"port":8443,"protocol":"vless","settings":{"decryption":"none","clients":[{"id":"cb4e1b3e-cbd2-4c72-845e-e3e4285d0ced"}]},"streamSettings":{"network":"ws","security":"tls","tlsSettings":{"certificates":[{"certificateFile":"/tmp/c.pem","keyFile":"/tmp/k.pem"}]}}}],"outbounds":[{"protocol":"freedom"}]}
